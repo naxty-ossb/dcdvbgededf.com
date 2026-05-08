@@ -1,0 +1,327 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilim ve Keşif Portalı | Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ana-renk: #cc0000;
+            --yazi-tipi: 'Inter', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--yazi-tipi);
+            background-color: var(--ana-renk);
+            color: white;
+            transition: background-color 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        /* --- NAVİGASYON VE HAMBURGER --- */
+        .nav-container {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .menu-toggle {
+            width: 50px;
+            height: 50px;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            gap: 5px;
+            transition: var(--transition);
+        }
+
+        .menu-toggle span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .menu-items {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-20px);
+            transition: var(--transition);
+        }
+
+        .nav-active .menu-items {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .nav-active .menu-toggle span:nth-child(1) { transform: rotate(45deg) translate(5px, 6px); }
+        .nav-active .menu-toggle span:nth-child(2) { opacity: 0; }
+        .nav-active .menu-toggle span:nth-child(3) { transform: rotate(-45deg) translate(5px, -6px); }
+
+        .menu-btn {
+            background: white;
+            color: black;
+            padding: 10px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: var(--transition);
+        }
+
+        .menu-btn:hover { transform: scale(1.1); }
+
+        /* --- İÇERİK YAPISI --- */
+        header {
+            text-align: center;
+            padding: 80px 20px 40px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin: 40px 0;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 60px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            color: black;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            position: relative;
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card img { width: 100%; height: 220px; object-fit: cover; }
+        .card-body { padding: 25px; }
+
+        /* --- ADMİN PANELİ --- */
+        #adminBtn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 999;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            transition: var(--transition);
+        }
+
+        #adminBtn:hover { transform: rotate(90deg) scale(1.1); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            color: black;
+            padding: 40px;
+            border-radius: 30px;
+            width: 90%;
+            max-width: 450px;
+            position: relative;
+        }
+
+        .admin-only { display: none; }
+        .is-admin .admin-only { display: block; }
+
+        input, select, button.action-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-family: inherit;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-save { background: #0088ff; color: white; border: none; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="nav-container" id="navbar">
+        <div class="menu-toggle" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+        <div class="menu-items">
+            <a href="#kutuphane" class="menu-btn">Kütüphane</a>
+            <a href="#deneyler" class="menu-btn">Deneyler</a>
+        </div>
+    </div>
+
+    <header>
+        <h1 id="mainTitle">Bilim ve Keşif Portalı</h1>
+    </header>
+
+    <div class="container">
+        <div id="kutuphane" class="section-header">Kütüphane</div>
+        <div id="grid-kutuphane" class="grid"></div>
+
+        <div id="deneyler" class="section-header">Deneyler</div>
+        <div id="grid-deneyler" class="grid"></div>
+    </div>
+
+    <div id="adminBtn" onclick="openLogin()">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M12 2L4.5 20.29L5.21 21L12 18L18.79 21L19.5 20.29L12 2Z"/></svg>
+    </div>
+
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <span style="position:absolute; top:20px; right:20px; cursor:pointer;" onclick="closeModal()">✕</span>
+            
+            <div id="loginArea">
+                <h3>Yönetici Girişi</h3>
+                <input type="password" id="passInput" placeholder="Şifre giriniz...">
+                <button class="btn-save" onclick="checkPass()">Giriş Yap</button>
+            </div>
+
+            <div id="adminArea" class="admin-only">
+                <h3>Siteyi Düzenle</h3>
+                <label>Renk Tabanı:</label>
+                <input type="color" id="colorPicker" onchange="updateTheme()">
+                
+                <label>Yazı Tipi:</label>
+                <select id="fontPicker" onchange="updateTheme()">
+                    <option value="'Inter', sans-serif">Inter (Modern)</option>
+                    <option value="Georgia, serif">Georgia (Klasik)</option>
+                    <option value="'Courier New', monospace">Courier (Teknik)</option>
+                </select>
+
+                <hr>
+                <h4>Yeni İçerik Ekle</h4>
+                <select id="itemType">
+                    <option value="kutuphane">Kütüphane</option>
+                    <option value="deneyler">Deneyler</option>
+                </select>
+                <input type="text" id="inTitle" placeholder="Başlık">
+                <input type="text" id="inDesc" placeholder="Kısa Açıklama">
+                <input type="text" id="inImg" placeholder="Resim Linki (URL)">
+                <button class="btn-save" onclick="addNewItem()">Sisteme Ekle</button>
+                <button onclick="logout()" style="background:none; border:none; color:red; cursor:pointer; width:100%; margin-top:10px;">Çıkış Yap</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isAdmin = false;
+
+        window.onload = () => {
+            loadData();
+            applySavedTheme();
+        };
+
+        function toggleMenu() {
+            document.getElementById('navbar').classList.toggle('nav-active');
+        }
+
+        function openLogin() {
+            document.getElementById('adminModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('adminModal').style.display = 'none';
+        }
+
+        function checkPass() {
+            const pass = document.getElementById('passInput').value;
+            if(pass === "patron123") {
+                isAdmin = true;
+                document.body.classList.add('is-admin');
+                document.getElementById('loginArea').style.display = 'none';
+                document.getElementById('adminArea').style.display = 'block';
+                document.getElementById('passInput').value = "";
+                render(); // Silme butonlarını göstermek için yeniden çiz
+            } else {
+                alert("Hatalı Şifre!");
+            }
+        }
+
+        function logout() {
+            isAdmin = false;
+            document.body.classList.remove('is-admin');
+            document.getElementById('loginArea').style.display = 'block';
+            document.getElementById('adminArea').style.display = 'none';
+            closeModal();
+            render(); // Silme butonlarını gizlemek için yeniden çiz
+        }
+
+        function updateTheme() {
+            const color = document.getElementById('colorPicker').value;
+            const font = document.getElementById('fontPicker').value;
+            document.documentElement.style.setProperty('--ana-renk', color);
+            document.documentElement.style.setProperty('--yazi-tipi', font);
+            localStorage.setItem('themeColor', color);
+            localStorage.setItem('themeFont', font);
+        }
+
+        function applySavedTheme() {
+            const c = localStorage.getItem('themeColor');
+            const f = localStorage.getItem('themeFont');
+            if(c
